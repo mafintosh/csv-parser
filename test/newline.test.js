@@ -1,4 +1,5 @@
 const test = require('ava')
+const csv = require('..')
 
 const { collect } = require('./helpers/helper')
 
@@ -13,4 +14,16 @@ test.cb('newline', (t) => {
   }
 
   collect('option-newline', { newline: 'X' }, verify)
+})
+
+test('detects carriage returns with supplied or disabled headers', async (t) => {
+  for (const headers of [false, ['a', 'b']]) {
+    const parser = csv({ headers })
+    parser.end('1,2\r3,4\r')
+    const rows = []
+    for await (const row of parser) rows.push(row)
+    t.deepEqual(rows, headers
+      ? [{ a: '1', b: '2' }, { a: '3', b: '4' }]
+      : [{ 0: '1', 1: '2' }, { 0: '3', 1: '4' }])
+  }
 })

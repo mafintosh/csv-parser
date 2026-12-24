@@ -20,7 +20,7 @@ const defaults = {
 
 const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
 
-function sanitizeHeader(header) {
+function sanitizeHeader (header) {
   if (typeof header !== 'string') {
     return null
   }
@@ -270,7 +270,7 @@ class CsvParser extends Transform {
       }
 
       if (!this.state.quoted) {
-        if (this.state.first && !this.options.customNewline) {
+        if (this.state.lineNumber === 0 && !this.options.customNewline) {
           if (chr === nl) {
             this.options.newline = nl
           } else if (chr === cr) {
