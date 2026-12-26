@@ -85,21 +85,30 @@ class CsvParser extends Transform {
       end--
     }
 
-    let y = start
+    // find the first escape character, most cells have none
+    let i = start
+    while (i < end && !(buffer[i] === escape && i + 1 < end && buffer[i + 1] === quote)) {
+      i++
+    }
 
-    for (let i = start; i < end; i++) {
+    if (i >= end) {
+      return this.parseValue(buffer, start, end)
+    }
+
+    // unescape into a new buffer, other streams may be using the input
+    const cell = Buffer.allocUnsafe(end - start)
+    let y = buffer.copy(cell, 0, start, i)
+
+    for (; i < end; i++) {
       // check for escape characters and skip them
       if (buffer[i] === escape && i + 1 < end && buffer[i + 1] === quote) {
         i++
       }
 
-      if (y !== i) {
-        buffer[y] = buffer[i]
-      }
-      y++
+      cell[y++] = buffer[i]
     }
 
-    return this.parseValue(buffer, start, y)
+    return this.parseValue(cell, 0, y)
   }
 
   parseLine (buffer, start, end) {
